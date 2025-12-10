@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>句ねぇガミ translator – Live</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root{
+      --bg:#0d0d0d;
+      --glow:#00f7ff;
+      --glass:rgba(0,255,153,.05);
+    }
+    *{box-sizing:border-box;}
+    body{
+      margin:0;
+      height:100vh;
+      background:var(--bg);
+      color:var(--glow);
+      font-family:'Courier New',Courier,monospace;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+    }
+    h1{
+      font-size:clamp(1.4rem,4vw,2.2rem);
+      letter-spacing:.1em;
+      text-shadow:0 0 8px var(--glow);
+      margin-bottom:.5em;
+    }
+    .box{
+      width:min(90vw,700px);
+      background:var(--glass);
+      border:1px solid var(--glow);
+      border-radius:12px;
+      padding:1.2rem;
+      box-shadow:0 0 20px var(--glow);
+      backdrop-filter:blur(4px);
+    }
+    textarea{
+      width:100%;
+      resize:none;
+      background:transparent;
+      border:none;
+      outline:none;
+      color:var(--glow);
+      font-size:1.3rem;
+      font-family:inherit;
+      padding:.5rem;
+      height:100px;
+    }
+    .output{
+      margin-top:1rem;
+      font-size:1.5rem;
+      min-height:60px;
+      word-break:break-all;
+      letter-spacing:.05em;
+      text-shadow:0 0 4px var(--glow);
+    }
+    /* fade-in animation */
+    @keyframes pop{
+      0%{opacity:0;transform:translateY(10px);}
+      100%{opacity:1;transform:translateY(0);}
+    }
+    .pop{
+      display:inline-block;
+      animation:pop .35s ease-out;
+    }
+    /* tiny direction switch */
+    .switch{
+      margin-top:.8rem;
+      font-size:.9rem;
+      cursor:pointer;
+      opacity:.7;
+      transition:opacity .2s;
+    }
+    .switch:hover{opacity:1;}
+  </style>
+</head>
+<body>
+  <h1>句ねぇガミ translator – Live</h1>
+
+  <div class="box">
+    <textarea id="in" placeholder="Start typing…" autocomplete="off" spellcheck="false"></textarea>
+    <div id="out" class="output"></div>
+    <div class="switch" id="toggle">Direction: EN → NUM</div>
+  </div>
+
+  <script>
+    const map={
+      a:'3',b:'4',c:'5',d:'6',e:'7',f:'8',g:'9',h:'10',i:'11',j:'12',k:'13',l:'14',m:'15',
+      n:'16',o:'17',p:'18',q:'19',r:'20',s:'21',t:'22',u:'23',v:'24',w:'25',x:'26',y:'1',z:'2'
+    };
+    const rev=Object.fromEntries(Object.entries(map).map(([k,v])=>[v,k]));
+
+    let toNumbers=true;
+    const inEl=document.getElementById('in');
+    const outEl=document.getElementById('out');
+    const toggle=document.getElementById('toggle');
+
+    toggle.onclick=()=>{
+      toNumbers=!toNumbers;
+      toggle.textContent=toNumbers?'Direction: EN → NUM':'Direction: NUM → EN';
+      translate();
+    };
+
+    inEl.addEventListener('input',translate);
+
+    function translate(){
+      const raw=inEl.value.trim();
+      if(!raw){outEl.innerHTML='';return;}
+
+      let res='';
+      if(toNumbers){
+        res=Array.from(raw.toLowerCase()).map(ch=>map[ch]||ch).join('-');
+      }else{
+        res=raw.split('-').map(n=>rev[n]||n).join('');
+      }
+      renderAnimated(res);
+    }
+
+    function renderAnimated(text){
+      outEl.innerHTML='';
+      text.split('').forEach((ch,i)=>{
+        const span=document.createElement('span');
+        span.textContent=ch;
+        span.className='pop';
+        span.style.animationDelay=(i*20)+'ms';
+        outEl.appendChild(span);
+      });
+    }
+  </script>
+</body>
+</html>
